@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PRODUCTS, COLORS, CONTACT, TESTS } from './data.js'
-import { Reveal, Eyebrow, AddButton, img } from './components/common.jsx'
+import { Reveal, STAGGER, Eyebrow, AddButton, Img } from './components/common.jsx'
 import { ProductArt } from './components/art.jsx'
+import GluingMachineSection from './components/GluingMachineSection.jsx'
 import { Hero, Sheets, Head, ProcessRoad, ProductionLine, BoxTypes, Machinery, Why, Industries, Clients, SpecSheet, QualityBand, Layers, QuoteForm, QuoteSection } from './components/sections.jsx'
 
 function useTitle(t) {
@@ -11,7 +12,7 @@ function useTitle(t) {
 
 export function Home() {
   useTitle()
-  return <><Hero /><Sheets /><ProcessRoad /><ProductionLine /><BoxTypes /><Machinery /><Why /><Industries /><Clients /><SpecSheet /><QualityBand /><Layers /><QuoteSection /></>
+  return <><Hero /><GluingMachineSection /><Sheets /><ProcessRoad /><ProductionLine /><BoxTypes /><Machinery /><Why /><Industries /><Clients /><SpecSheet /><QualityBand /><Layers /><QuoteSection /></>
 }
 
 const PageHead = ({ eyebrow, title, children }) => (
@@ -19,7 +20,7 @@ const PageHead = ({ eyebrow, title, children }) => (
 )
 
 const Card = ({ p, i }) => (
-  <Reveal className="card product" delay={(i % 3) * 90} style={{ '--c': COLORS[PRODUCTS.indexOf(p)] }}>
+  <Reveal className="card product" delay={(i % 3) * STAGGER} style={{ '--c': COLORS[PRODUCTS.indexOf(p)] }}>
     <Link to={`/products/${p.slug}`} className="art" aria-label={p.title}><ProductArt kind={p.art} /></Link>
     <small>{p.tag}</small><h3><Link to={`/products/${p.slug}`}>{p.title}</Link></h3><p>{p.line}</p><AddButton slug={p.slug} />
   </Reveal>
@@ -93,11 +94,11 @@ export function About() {
             <PageHead eyebrow="About BROHPACKS" title={<>We make the <em>packaging</em> brands come in.</>}>BROHPACKS Private Limited manufactures packaging material of every kind, printed, finished and folded on our own machines.</PageHead>
             <dl className="specs big"><div><dt>Business</dt><dd>Packaging manufacturer</dd></div><div><dt>Machines</dt><dd>10 production machines</dd></div><div><dt>Quality lab</dt><dd>4 testing machines</dd></div><div><dt>Product lines</dt><dd>6</dd></div></dl>
           </div>
-          <figure className="photo"><img src={img('speedmaster')} alt="Heidelberg Speedmaster press at BROHPACKS" /><figcaption>Heidelberg Speedmaster SM 74-5</figcaption></figure>
+          <figure className="photo"><Img name="speedmaster" alt="Heidelberg Speedmaster press at BROHPACKS" eager /><figcaption>Heidelberg Speedmaster SM 74-5</figcaption></figure>
         </div>
       </div>
       <section className="sec wrap split">
-        <figure className="photo"><img src={img('board-stock')} alt="Board and paper stock on pallets" loading="lazy" /></figure>
+        <figure className="photo"><Img name="board-stock" alt="Board and paper stock on pallets" /></figure>
         <Head eyebrow="Raw material" title="Board and paper stock, ready for the line.">Every pack starts here. Paper and board arrive in wrapped reams and are stacked on pallets in our store, then go to the Polar cutting machine.</Head>
       </section>
       <Why /><Industries /><Clients />

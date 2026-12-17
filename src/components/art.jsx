@@ -2,9 +2,9 @@
 export function Box3D({ open = 0, w = 300, h = 210, d = 240, rx = -22, ry = -32, variant = '', brand = true, children }) {
   const a = -90 - open * 140
   return (
-    <div className={`box3d ${variant}`} style={{ width: w, height: h, transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}>
+    <div className={`box3d ${variant ? `box-${variant}` : ''}`} style={{ width: w, height: h, transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}>
       <div className="face" style={{ width: w, height: h, transform: `translateZ(${d / 2}px)` }}>
-        {brand && <div className="print"><img src="/img/logo-mark.png" alt="" /><div><b>BROHPACKS</b><small>PRIVATE LIMITED</small></div></div>}
+        {brand && <div className="print"><img src="/img/logo-mark.png" alt="" width="209" height="304" /><div><b>BROHPACKS</b><small>PRIVATE LIMITED</small></div></div>}
       </div>
       <div className="face inner" style={{ width: w, height: h, transform: `translateZ(${-d / 2}px)` }} />
       {[-1, 1].map((s) => (

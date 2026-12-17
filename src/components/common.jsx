@@ -2,7 +2,28 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { CONTACT, PRODUCTS, COLORS } from '../data.js'
 
+export { Reveal, STAGGER, useInView, useReducedMotion } from './Reveal.jsx'
+
 export const img = (n) => `/img/${n}.webp`
+
+/* Pixel size of every image in /public/img, so the browser reserves the
+   right space before the file loads (no layout shift). Add new images here. */
+const SIZES = {
+  'board-stock': [1400, 1050], 'cat-beauty': [1636, 1100], 'cat-electronics': [792, 480], 'cat-fmcg': [792, 480],
+  'cat-food': [792, 480], 'cat-pharma': [792, 480], 'client-securico': [681, 301], 'client-siddhi': [691, 238],
+  'client-skymap': [660, 311], 'client-sparsh': [660, 275], 'cylinder-5472': [1050, 1400], 'cylinder-5682': [1050, 1400],
+  'film-unwind': [1050, 1400], 'foil-classic': [1050, 1400], 'folder-close': [1200, 1400], 'folder-gluer': [1050, 1400],
+  'laminator-close': [1050, 1400], laminator: [1050, 1400], 'plate-5472': [1050, 1400], 'plate-5682': [1050, 1400],
+  'polar-plate': [1050, 1400], polar: [1400, 1050], 'rollfed-belts': [1185, 1448], rollfed: [1050, 1400],
+  'sheet-feeder': [1050, 1400], 'sm-plate': [1050, 1400], 'sormz-plate': [1400, 1050], sormz: [1185, 1448],
+  'speedmaster-logo': [1050, 1400], speedmaster: [1050, 1400],
+}
+
+/* <Img name="polar" alt="…" />: lazy by default, with width and height set */
+export function Img({ name, alt, eager = false, ...rest }) {
+  const [width, height] = SIZES[name] || []
+  return <img src={img(name)} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" {...rest} />
+}
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
 /* 0..1 progress of a tall section scrolling through the viewport */
@@ -27,17 +48,6 @@ export function useScroll() {
   return [ref, p]
 }
 
-export function Reveal({ children, className = '', delay = 0, ...rest }) {
-  const ref = useRef(null)
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setOn(true), io.disconnect()), { threshold: 0.12 })
-    io.observe(ref.current)
-    return () => io.disconnect()
-  }, [])
-  return <div ref={ref} className={`reveal ${on ? 'in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }} {...rest}>{children}</div>
-}
-
 /* quote list, kept in localStorage */
 const Quote = createContext(null)
 export const useQuote = () => useContext(Quote)
@@ -58,7 +68,7 @@ export function AddButton({ slug }) {
 
 export const Logo = () => (
   <Link to="/" className="logo">
-    <img src="/img/logo-mark.png" alt="" />
+    <img src="/img/logo-mark.png" alt="" width="209" height="304" />
     <span><b>BROHPACKS</b><small>PRIVATE LIMITED</small></span>
   </Link>
 )
@@ -101,7 +111,7 @@ export function Loader() {
   if (state === 2) return null
   return (
     <div className={`loader ${state ? 'out' : ''}`} aria-hidden="true">
-      <img src="/img/logo-mark.png" alt="" />
+      <img src="/img/logo-mark.png" alt="" width="209" height="304" />
       <p>Packing your order…</p>
       <div className="track"><span /></div>
     </div>
@@ -137,7 +147,7 @@ export function Footer() {
       <div className="tape" aria-hidden="true"><div>{Array(12).fill('BROHPACKS PRIVATE LIMITED · PRINT TO FINISHED CARTON · ').join('')}</div></div>
       <div className="wrap foot">
         <div>
-          <img className="foot-logo" src="/img/logo.png" alt="BROHPACKS" />
+          <img className="foot-logo" src="/img/logo.png" alt="BROHPACKS" width="1008" height="304" loading="lazy" decoding="async" />
           <p>Manufacturer of printed cartons and packaging material: printed, finished and folded on our own machines.</p>
         </div>
         <div><h4>Company</h4>{[['Home', '/'], ['Products', '/products'], ['Process', '/process'], ['Quality', '/quality'], ['About', '/about'], ['Contact', '/contact']].map(([t, to]) => <Link key={to} to={to}>{t}</Link>)}</div>

@@ -1,0 +1,176 @@
+/* Gluing machine section. Every colour, radius, shadow, space and timing
+   comes from the tokens in src/styles.css (:root). */
+
+.gm { position: relative; z-index: 1; }
+
+/* ---------- stage: counter bar + machine ---------- */
+.gm-stage {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  border-top: 4px solid var(--gold);
+  box-shadow: var(--shadow-md);
+  padding: var(--s-5);
+}
+.gm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-4); }
+.gm-counter { display: flex; align-items: baseline; gap: var(--s-3); }
+.gm-counter span { font: 600 .7rem var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
+.gm-counter strong { font: 800 2rem/1 var(--font-display); font-variant-numeric: tabular-nums; min-width: 3ch; }
+.gm-counter.bad strong { color: var(--bad); }
+.gm-note { flex: 1; min-width: 12rem; font-size: .82rem; color: var(--soft); }
+.gm-toggle {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+  background: var(--paper); font-weight: 600; font-size: .88rem;
+  transition: background-color var(--dur-hover) var(--ease), translate var(--dur-hover) var(--ease);
+}
+.gm-toggle:hover { background: var(--sand); }
+.gm-icon { display: inline-block; flex: none; }
+.gm-icon.pause { width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+.gm-icon.play { width: 0; height: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
+
+.gm-figure { margin: 0; padding: var(--s-3); border-radius: var(--r-lg); background: var(--paper); overflow: hidden; }
+.gm-svg { width: 100%; height: auto; margin-inline: auto; }
+/* desktop: the drawing shrinks so machine, tabs and step text fit in one window */
+@media (min-width: 961px) {
+  .gm-svg { max-height: calc(100vh - 540px); max-height: calc(100svh - 540px); min-height: 240px; }
+}
+
+/* ---------- SVG parts ---------- */
+.gm-zone-hl { fill: var(--gold); fill-opacity: .14; opacity: 0; transition: opacity var(--dur-ui) var(--ease); }
+.gm-zone-ring { fill: none; stroke: var(--gold); stroke-width: 3; pointer-events: none; transition: transform var(--dur-ui) var(--ease); }
+.gm-zone.on .gm-zone-hl { opacity: 1; }
+.gm-num { font: 600 14px var(--font-mono); letter-spacing: .1em; fill: var(--soft); transition: fill var(--dur-ui) var(--ease); }
+.gm-zone.on .gm-num { fill: var(--gold-deep); }
+.gm-name { font: 700 16px var(--font-display); fill: var(--ink); }
+.gm-div { stroke: var(--line-strong); stroke-dasharray: 4 6; }
+
+.gm-rail { fill: var(--steel); }
+.gm-belt { fill: var(--belt); }
+.gm-mark { fill: #ffffff17; }
+.gm-guide { fill: none; stroke: #ffffff45; stroke-width: 3; stroke-linecap: round; }
+
+.gm-bin-g { transform-box: fill-box; transform-origin: center; }
+.gm-bin { fill: var(--sand); stroke: var(--kraft); stroke-width: 2; }
+.gm-pile { fill: var(--card); stroke: var(--kraft); }
+.gm-reject-pile { fill: #fff; stroke: var(--bad); stroke-opacity: .5; }
+.gm-tray { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 5; }
+.gm-small { font: 600 12px var(--font-mono); letter-spacing: .14em; fill: var(--soft); }
+.gm-bad-text { fill: var(--bad); }
+
+.gm-roller-base rect { fill: var(--steel-dark); }
+.gm-roller-on rect { fill: var(--gold-light); stroke: var(--gold); stroke-width: 2; }
+.gm-roller-on, .gm-vacuum, .gm-nozzle-glow, .gm-beam { transition: opacity var(--dur-hover) var(--ease); }
+
+/* carton blank (printed pharma carton) */
+.gm-face { fill: #fff; stroke: #00000026; }
+.gm-back { fill: var(--board-back); stroke: #00000026; }
+.gm-band { fill: var(--blue); }
+.gm-cross { stroke: #fff; stroke-width: 3; }
+.gm-ink { fill: var(--blue); }
+.gm-ink.soft { fill: #9aa6b8; }
+.gm-glue { fill: var(--glue); }
+.gm-creases line { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 6 4; }
+
+.gm-stack rect { fill: #fff; stroke: #00000033; }
+.gm-stack .gm-band { fill: var(--blue); stroke: none; }
+.gm-vacuum circle { fill: var(--blue); }
+
+.gm-unit { fill: var(--steel-dark); }
+.gm-unit-text { font: 600 12px var(--font-mono); letter-spacing: .12em; fill: #fff; }
+.gm-arm { stroke: var(--steel-dark); stroke-width: 4; }
+.gm-nozzle { fill: var(--ink); }
+.gm-nozzle-glow { fill: var(--glue); fill-opacity: .55; }
+
+.gm-press { fill: var(--dark); opacity: .55; }
+.gm-press-mark { fill: #ffffff33; }
+.gm-press-roll { fill: var(--steel); }
+
+.gm-beam { fill: var(--scan); fill-opacity: .35; }
+.gm-lens { fill: var(--scan); }
+.gm-kicker { fill: var(--bad); }
+
+.gm-badge { animation: gm-flash 1100ms var(--ease) both; }
+.gm-badge text { font: 700 14px var(--font-body); fill: #fff; }
+.gm-badge.ok .gm-badge-bg { fill: var(--ok); }
+.gm-badge.bad .gm-badge-bg { fill: var(--bad); }
+@keyframes gm-flash {
+  0% { opacity: 0; transform: translateY(6px); }
+  15%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+/* ---------- step tabs ---------- */
+.gm-steps { margin-top: var(--s-4); }
+.gm-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-2); }
+.gm-tab {
+  display: grid; gap: var(--s-1); text-align: left;
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  background: var(--card);
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.gm-tab:hover { border-color: var(--gold); }
+.gm-tab.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.gm-tab-num { font: 600 .7rem var(--font-mono); letter-spacing: .14em; color: var(--soft); }
+.gm-tab.on .gm-tab-num { color: var(--gold-light); }
+.gm-tab-name { font-weight: 600; font-size: .92rem; line-height: 1.3; }
+.gm-tab-bar { display: block; height: 4px; margin-top: var(--s-1); border-radius: 4px; background: var(--sand); overflow: hidden; }
+.gm-tab.on .gm-tab-bar { background: #ffffff2e; }
+.gm-tab-bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
+.gm-tab.done .gm-tab-bar i { transform: scaleX(1); }
+/* the active bar is filled from JS, in step with the machine */
+
+.gm-panel { margin-top: var(--s-3); padding: var(--s-4) var(--s-5); border-radius: var(--r-lg); background: var(--sand);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 210px); gap: var(--s-2) var(--s-5); align-items: center; }
+.gm-photo-note { grid-column: 1; grid-row: 2; font-size: .82rem; color: var(--soft); border-top: 1px dashed var(--line-strong); padding-top: var(--s-2); }
+.gm-photo { grid-column: 2; grid-row: 1 / span 2; }
+.gm-photo { margin: 0; position: relative; border-radius: var(--r-md); overflow: hidden; aspect-ratio: 4 / 3; background: var(--sand-2); box-shadow: var(--shadow-sm); }
+.gm-photo img { width: 100%; height: 100%; object-fit: cover; animation: fade-in var(--dur-ui) var(--ease) both; }
+.gm-photo figcaption { position: absolute; left: var(--s-2); bottom: var(--s-2); max-width: calc(100% - var(--s-4)); padding: 2px var(--s-2); border-radius: var(--r-sm); background: #fffffff0; font-size: .7rem; font-weight: 600; line-height: 1.4; }
+.gm-photo-note strong { color: var(--ink); }
+.gm-photo figcaption span { display: block; font: 600 .6rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.gm-toggle.is-play { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.gm-toggle.is-play:hover { background: var(--ink); }
+.gm-kicker-text { font: 600 .7rem var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.gm-panel-title { margin: var(--s-1) 0; font-size: 1.4rem; }
+.gm-panel-text { max-width: 70ch; color: var(--soft); }
+.gm-panel-title, .gm-panel-text { animation: gm-in var(--dur-ui) var(--ease) both; }
+@keyframes gm-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- pharma block ---------- */
+.gm-pharma { margin-top: var(--s-7); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
+.gm-pharma-title { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.gm-benefits { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.gm-benefits li { display: flex; gap: var(--s-3); font-size: .9rem; color: var(--soft); }
+.gm-benefits strong { display: block; color: var(--ink); font-size: 1rem; }
+.gm-check { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ok); color: #fff; font-size: .8rem; }
+.gm-spec-col { display: grid; gap: var(--s-5); justify-items: start; }
+.specs.gm-specs { width: 100%; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); background: var(--card); }
+.gm-specs div { display: flex; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-2); border-bottom: 1px dashed var(--line-strong); }
+.gm-specs div:last-child { border-bottom: 0; padding-bottom: 0; }
+.gm-specs dd { text-align: right; font-weight: 600; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .gm-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gm-pharma { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .gm-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 180px); align-items: start; }
+}
+@media (max-width: 600px) {
+  .gm-stage { padding: var(--s-3); }
+  .gm-figure { padding: var(--s-1); }
+  .gm-counter strong { font-size: 1.6rem; }
+  /* the drawing scales down to ~1/3; keep only big station numbers inside it */
+  .gm-name { display: none; }
+  .gm-num { font-size: 30px; }
+  .gm-small, .gm-unit-text { font-size: 18px; }
+  .gm-badge text { font-size: 17px; }
+  .gm-tab { padding: var(--s-2); }
+  .gm-tab-name { font-size: .8rem; }
+  .gm-panel { padding: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+  .gm-photo, .gm-photo-note { grid-column: 1; grid-row: auto; }
+  .gm-benefits { grid-template-columns: minmax(0, 1fr); }
+  .gm-specs div { flex-direction: column; gap: 0; }
+  .gm-specs dd { text-align: left; }
+}

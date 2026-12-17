@@ -1,17 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { PRODUCTS, MACHINES, STEPS, LINE, TESTS, WHY, INDUSTRIES, CLIENTS, LAYERS, CONTACT, COLORS } from '../data.js'
-import { useScroll, clamp, img, Reveal, Eyebrow, AddButton, useQuote } from './common.jsx'
+import { useScroll, clamp, Img, Reveal, STAGGER, useReducedMotion, Eyebrow, AddButton, useQuote } from './common.jsx'
 import { Box3D, ProductArt, LineShape } from './art.jsx'
+
+/* the entrance waits for the loader on the first visit only */
+let heroFirstLoad = true
 
 export function Hero() {
   const [ref, p] = useScroll()
+  const [delay] = useState(() => (heroFirstLoad ? 1000 : 100))
+  useEffect(() => { heroFirstLoad = false }, [])
   const fade = clamp(1 - p / 0.2)
   const move = clamp(p / 0.3)
   const open = clamp((p - 0.25) / 0.3)
   const rise = clamp((p - 0.52) / 0.38)
   return (
-    <section ref={ref} className="hero">
+    <section ref={ref} className="hero" style={{ '--hero-delay': `${delay}ms` }}>
       <div className="hero-stick">
         <div className="wrap hero-grid">
           <div className="hero-copy" style={{ opacity: fade, transform: `translateY(${(fade - 1) * 60}px)`, pointerEvents: fade < 0.2 ? 'none' : 'auto' }}>
@@ -26,7 +31,7 @@ export function Hero() {
                 {PRODUCTS.map((s, i) => {
                   const k = clamp(rise * 2 - i * 0.18)
                   return (
-                    <div key={s.slug} className="insert" style={{ '--c': COLORS[i], transform: `translate3d(${(i - 2.5) * k * 44}px, ${18 - k * (175 - i * 8)}px, ${80 - i * 30}px) rotateZ(${(i - 2.5) * k * 4}deg)`, opacity: open }}>
+                    <div key={s.slug} className="insert" style={{ '--c': COLORS[i], transform: `translate3d(${(i - 2.5) * k * 18}px, ${18 - k * (175 - i * 8)}px, ${80 - i * 30}px) rotateZ(${(i - 2.5) * k * 1.5}deg)`, opacity: open }}>
                       <small>0{i + 1}</small><b>{s.short}</b>
                     </div>
                   )
@@ -72,16 +77,44 @@ export function Head({ eyebrow, title, children, center }) {
   )
 }
 
+/* the line fills up to a mark at 60% of the screen; each stop turns active as the line reaches it */
+function useRoad() {
+  const ref = useRef(null)
+  const reduced = useReducedMotion()
+  const [road, setRoad] = useState({ fill: 0, active: 0 })
+  useEffect(() => {
+    if (reduced) { setRoad({ fill: 1, active: STEPS.length }); return }
+    let frame = 0
+    const read = () => {
+      frame = 0
+      const el = ref.current
+      if (!el) return
+      const y = window.innerHeight * 0.6 - el.getBoundingClientRect().top
+      const active = [...el.querySelectorAll('.stop')].filter((s) => s.offsetTop + s.offsetHeight / 2 <= y).length
+      setRoad((r) => {
+        const fill = clamp(y / el.offsetHeight)
+        return Math.abs(r.fill - fill) < 0.001 && r.active === active ? r : { fill, active }
+      })
+    }
+    const on = () => { frame ||= requestAnimationFrame(read) }
+    read()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', on); window.removeEventListener('resize', on) }
+  }, [reduced])
+  return [ref, road]
+}
+
 export function ProcessRoad({ link = true }) {
-  const [ref, p] = useScroll()
+  const [ref, road] = useRoad()
   return (
     <section className="sec wrap">
       <Head eyebrow="Manufacturing process" title="From blank sheet to finished carton.">Every pack starts in our store and moves through five stages under one roof.</Head>
       {link && <Link to="/process" className="btn ghost">Full process →</Link>}
       <div className="road" ref={ref}>
-        <div className="road-line"><span style={{ height: `${clamp(p * 1.4 + 0.08) * 100}%` }} /></div>
+        <div className="road-line" aria-hidden="true"><span style={{ '--p': road.fill }} /></div>
         {STEPS.map((s, i) => (
-          <Reveal key={s.title} className={`stop ${i % 2 ? 'right' : ''}`} style={{ '--c': COLORS[i] }}>
+          <Reveal key={s.title} className={`stop ${i % 2 ? 'right' : ''} ${i < road.active ? 'active' : ''}`} style={{ '--c': COLORS[i] }}>
             <b className="pin">0{i + 1}</b>
             <div className="card"><small>STEP 0{i + 1} · {s.label}</small><h3>{s.title}</h3><p>{s.text}</p></div>
           </Reveal>
@@ -113,7 +146,7 @@ export function ProductionLine() {
                 <div className="step card"><small>STEP 0{i + 1} / 0{n} · {s.tag}</small><h3>{s.title}</h3><p>{s.text}</p>
                   {i === n - 1 && <div className="btns"><Link to="/products" className="btn tape-btn">See products</Link><Link to="/contact" className="btn ghost">Get a quote</Link></div>}
                 </div>
-                <figure className="machine"><figcaption><i /> 0{i + 1} · {s.tag}</figcaption><img src={img(s.img)} alt={s.title} loading="lazy" /></figure>
+                <figure className="machine"><figcaption><i /> 0{i + 1} · {s.tag}</figcaption><Img name={s.img} alt={s.title} /></figure>
                 <LineShape shape={s.shape} />
               </div>
             ))}
@@ -136,7 +169,7 @@ export function BoxTypes() {
         {PRODUCTS.map((p, i) => {
           const is = open === i
           return (
-            <Reveal key={p.slug} className="card box-card" delay={(i % 3) * 90} style={{ '--c': COLORS[i] }}>
+            <Reveal key={p.slug} className="card box-card" delay={(i % 3) * STAGGER} style={{ '--c': COLORS[i] }}>
               <small className="no">0{i + 1}</small>
               <div className="mini"><Box3D open={is ? 1 : 0} w={116} h={82} d={96} brand={i % 2 === 0} variant={['', 'white', '', 'dark', 'white', ''][i]} /></div>
               <h3>{p.title}</h3>
@@ -160,20 +193,31 @@ export function BoxTypes() {
 
 function Lightbox({ machine, onClose }) {
   const [shot, setShot] = useState(machine.img)
+  const box = useRef(null)
   useEffect(() => {
-    const key = (e) => e.key === 'Escape' && onClose()
+    const back = document.activeElement
+    box.current?.querySelector('.close')?.focus()
+    const key = (e) => {
+      if (e.key === 'Escape') return onClose()
+      if (e.key !== 'Tab') return
+      // keep keyboard focus inside the dialog
+      const all = [...box.current.querySelectorAll('button')]
+      const first = all[0], last = all[all.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
     window.addEventListener('keydown', key)
     document.body.style.overflow = 'hidden'
-    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = '' }
+    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = ''; back?.focus?.() }
   }, [onClose])
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={machine.name} onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()}>
+      <div ref={box} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="close" aria-label="Close" onClick={onClose}>✕</button>
-        <img className="big" src={img(shot)} alt={machine.name} />
+        <Img key={shot} className="big" name={shot} alt={machine.name} eager />
         <div>
           <small>{machine.stage}</small><h3>{machine.name}</h3><p><b>{machine.kind}</b></p><p>{machine.text}</p>
-          <div className="thumbs">{[machine.img, ...machine.more].map((m, i) => <button type="button" key={m} aria-label={`Photo ${i + 1}`} className={m === shot ? 'on' : ''} onClick={() => setShot(m)}><img src={img(m)} alt="" /></button>)}</div>
+          <div className="thumbs">{[machine.img, ...machine.more].map((m, i) => <button type="button" key={m} aria-label={`Photo ${i + 1}`} className={m === shot ? 'on' : ''} onClick={() => setShot(m)}><Img name={m} alt="" /></button>)}</div>
         </div>
       </div>
     </div>
@@ -183,6 +227,7 @@ function Lightbox({ machine, onClose }) {
 export function Machinery() {
   const [stage, setStage] = useState('All')
   const [view, setView] = useState(null)
+  const close = useCallback(() => setView(null), [])
   const stages = ['All', ...new Set(MACHINES.map((m) => m.stage))]
   return (
     <section className="sec wrap" id="machines">
@@ -190,9 +235,9 @@ export function Machinery() {
       <div className="chips">{stages.map((s) => <button type="button" key={s} className={s === stage ? 'on' : ''} onClick={() => setStage(s)}>{s}</button>)}</div>
       <div className="grid three">
         {MACHINES.map((m, i) => (stage === 'All' || m.stage === stage) && (
-          <Reveal key={m.name} className="card machine-card" delay={(i % 3) * 90} style={{ '--c': COLORS[i % 6] }}>
-            <button type="button" onClick={() => setView(m)}>
-              <img src={img(m.img)} alt={m.name} loading="lazy" />
+          <Reveal key={m.name} className="card machine-card" delay={(i % 3) * STAGGER} style={{ '--c': COLORS[i % 6] }}>
+            <button type="button" onClick={() => setView(m)} aria-haspopup="dialog">
+              <span className="ph"><Img name={m.img} alt={m.name} /></span>
               <small>{String(i + 1).padStart(2, '0')} · {m.stage}</small>
               <h3>{m.name}</h3>
               <p>{m.kind}</p>
@@ -200,7 +245,7 @@ export function Machinery() {
           </Reveal>
         ))}
       </div>
-      {view && <Lightbox machine={view} onClose={() => setView(null)} />}
+      {view && <Lightbox machine={view} onClose={close} />}
     </section>
   )
 }
@@ -211,7 +256,7 @@ export function Why() {
       <Head eyebrow="Why choose us" title={<>Built for brands that care how their <em>pack</em> looks.</>}>We are a working factory with our own machines and our own quality lab.</Head>
       <div className="grid three">
         {WHY.map((w, i) => (
-          <Reveal key={w.title} className="card why" delay={(i % 3) * 90} style={{ '--c': COLORS[i] }}>
+          <Reveal key={w.title} className="card why" delay={(i % 3) * STAGGER} style={{ '--c': COLORS[i] }}>
             <small className="no">No. 0{i + 1}</small><span className="ring">✦</span>
             <h3>{w.title}</h3><p>{w.text}</p><strong>{w.chip}</strong>
           </Reveal>
@@ -227,8 +272,8 @@ export function Industries() {
       <Head center eyebrow="Industries we serve" title={<>Every industry that needs <em>packaging</em>.</>}>From pharma cartons to beauty boxes, for any company and product.</Head>
       <div className="orbs">
         {INDUSTRIES.map((x, i) => (
-          <Reveal key={x.name} className="orb" delay={i * 80} style={{ '--c': COLORS[i] }}>
-            <div><img src={img(x.img)} alt={x.name} loading="lazy" /></div><h3>{x.name}</h3><p>{x.text}</p>
+          <Reveal key={x.name} className="orb" delay={i * STAGGER} style={{ '--c': COLORS[i] }}>
+            <div><Img name={x.img} alt={x.name} /></div><h3>{x.name}</h3><p>{x.text}</p>
           </Reveal>
         ))}
       </div>
@@ -237,17 +282,24 @@ export function Industries() {
   )
 }
 
+/* Slow marquee of client logos. The list is drawn twice for a seamless loop;
+   the copy is hidden from screen readers. Hover or focus pauses it. */
 export function Clients() {
+  const list = (copy) => (
+    <ul aria-hidden={copy || undefined}>
+      {CLIENTS.map((c, i) => (
+        <li key={c.name} className="client" style={{ '--c': COLORS[i % 6] }}>
+          <div>{c.img ? <Img name={c.img} alt={copy ? '' : c.name} /> : <b>{c.word}</b>}</div><p>{c.name}</p>
+        </li>
+      ))}
+    </ul>
+  )
   return (
     <section className="sec wrap">
       <Head eyebrow="Our clients" title="Brands that trust BROHPACKS." />
-      <div className="grid four">
-        {CLIENTS.map((c, i) => (
-          <Reveal key={c.name} className="client" delay={(i % 4) * 70} style={{ '--c': COLORS[i % 6] }}>
-            <div>{c.img ? <img src={img(c.img)} alt={c.name} loading="lazy" /> : <b>{c.word}</b>}</div><p>{c.name}</p>
-          </Reveal>
-        ))}
-      </div>
+      <Reveal className="marquee" role="region" aria-label="Client logos, pauses on hover or focus" tabIndex={0}>
+        <div className="marquee-track">{list(false)}{list(true)}</div>
+      </Reveal>
     </section>
   )
 }
@@ -283,7 +335,7 @@ export function QualityBand({ link = true }) {
         </Reveal>
         <div className="grid two">
           {TESTS.map((t, i) => (
-            <Reveal key={t.name} className="test" delay={i * 90} style={{ '--c': COLORS[i + 1] }}>
+            <Reveal key={t.name} className="test" delay={i * STAGGER} style={{ '--c': COLORS[i + 1] }}>
               <small>0{i + 1}</small><h3>{t.name}</h3><p>{t.text}</p><em>{t.what}</em><strong>{t.unit}</strong>
             </Reveal>
           ))}
@@ -315,41 +367,84 @@ export function Layers() {
   )
 }
 
+/* inline checks, run on blur and again on submit. Return '' when the value is fine. */
+const MAX_FILE = 4 * 1024 * 1024
+const RULES = {
+  name: (v) => (v.trim().length < 2 ? 'Please enter your name.' : ''),
+  phone: (v) => (v.trim() && v.replace(/\D/g, '').length < 7 ? 'Please enter a valid phone number.' : ''),
+  email: (v, d) => {
+    if (v.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())) return 'Please enter a valid email address.'
+    if (!v.trim() && !String(d.get('phone') || '').trim()) return 'Please add a phone number or email so we can reply.'
+    return ''
+  },
+  artwork: (f) => (f && f.size > MAX_FILE ? 'Please attach a file smaller than 4 MB.' : ''),
+}
+
 export function QuoteForm() {
   const [params] = useSearchParams()
   const { list } = useQuote()
   const picked = params.get('product') || list[0] || ''
   const [product, setProduct] = useState(picked)
-  const [status, setStatus] = useState('')
+  const [errors, setErrors] = useState({})
+  const [state, setState] = useState('idle') // idle | sending | sent | failed
+  const [sentTo, setSentTo] = useState('')
+  const formRef = useRef(null)
+  const doneRef = useRef(null)
   useEffect(() => { setProduct(picked) }, [picked])
+  useEffect(() => { if (state === 'sent') doneRef.current?.focus() }, [state])
   const listed = list.map((s) => PRODUCTS.find((p) => p.slug === s)?.title).filter(Boolean)
+
+  const check = (name, data = new FormData(formRef.current)) => RULES[name]?.(data.get(name) ?? '', data) || ''
+  const onBlur = (e) => { const n = e.target.name; if (RULES[n]) setErrors((er) => ({ ...er, [n]: check(n) })) }
+  const onChange = (e) => {
+    const n = e.target.name
+    if (n === 'artwork' || errors[n]) setErrors((er) => ({ ...er, [n]: check(n) }))
+    if (n === 'phone' && errors.email) setErrors((er) => ({ ...er, email: check('email') }))
+  }
+  const field = (name) => ({ name, 'aria-invalid': errors[name] ? true : undefined, 'aria-describedby': errors[name] ? `err-${name}` : undefined })
+  const err = (name) => errors[name] && <span className="err" id={`err-${name}`}>{errors[name]}</span>
 
   async function submit(e) {
     e.preventDefault()
     const form = e.currentTarget
     const data = new FormData(form)
-    if (data.get('artwork')?.size > 4 * 1024 * 1024) return setStatus('Please attach a file smaller than 4 MB.')
-    if (!data.get('phone') && !data.get('email')) return setStatus('Please add a phone number or email so we can reply.')
-    setStatus('Sending…')
+    const next = Object.fromEntries(Object.keys(RULES).map((n) => [n, check(n, data)]))
+    setErrors(next)
+    const bad = Object.keys(RULES).find((n) => next[n])
+    if (bad) return form.elements[bad]?.focus()
+    setState('sending')
     try {
       const res = await fetch('/', { method: 'POST', body: data })
       if (!res.ok) throw new Error(res.status)
+      setSentTo(String(data.get('name') || '').trim().split(/\s+/)[0])
       form.reset()
-      setStatus('Thank you. Your quote request has been sent.')
+      setState('sent')
     } catch {
-      setStatus('Sorry, the request could not be sent. Please try again later.')
+      setState('failed')
     }
   }
 
+  if (state === 'sent') {
+    return (
+      <div className="form form-done" role="status" tabIndex={-1} ref={doneRef}>
+        <span className="tick" aria-hidden="true">✓</span>
+        <h3>Thank you{sentTo ? `, ${sentTo}` : ''}.</h3>
+        <p>Your quote request has been sent. We will come back with a price and lead time.</p>
+        <button type="button" className="btn" onClick={() => { setErrors({}); setState('idle') }}>Send another request</button>
+      </div>
+    )
+  }
+
+  const sending = state === 'sending'
   return (
-    <form className="form" name="quote" onSubmit={submit}>
+    <form className="form" name="quote" ref={formRef} onSubmit={submit} onBlur={onBlur} onChange={onChange} noValidate>
       <span className="tape-strip" />
       <input type="hidden" name="form-name" value="quote" />
       <label className="hp">Leave this empty<input name="leave-empty" tabIndex="-1" autoComplete="off" /></label>
-      <label>Your name<input name="name" required /></label>
-      <label><span>Company <em>optional</em></span><input name="company" /></label>
-      <label>Phone<input name="phone" type="tel" placeholder="+91" /></label>
-      <label>Email<input name="email" type="email" /></label>
+      <label>Your name<input {...field('name')} required autoComplete="name" />{err('name')}</label>
+      <label><span>Company <em>optional</em></span><input name="company" autoComplete="organization" /></label>
+      <label>Phone<input {...field('phone')} type="tel" placeholder="+91" autoComplete="tel" />{err('phone')}</label>
+      <label>Email<input {...field('email')} type="email" autoComplete="email" />{err('email')}</label>
       <label>Product
         <select name="product" value={product} onChange={(e) => setProduct(e.target.value)}>
           <option value="">Choose a product…</option>
@@ -360,9 +455,13 @@ export function QuoteForm() {
       <label>Quantity<input name="quantity" placeholder="e.g. 5,000 cartons" /></label>
       <label className="full"><span>Size / specification <em>optional</em></span><input name="size" placeholder="e.g. 120 × 40 × 180 mm, matt lamination" /></label>
       <label className="full"><span>Message <em>optional</em></span><textarea name="message" rows="4" key={listed.join()} defaultValue={listed.length ? `Quote list: ${listed.join(', ')}` : ''} /></label>
-      <label className="full"><span>Artwork / drawing <em>optional · max 4 MB</em></span><input name="artwork" type="file" accept=".pdf,.png,.jpg,.jpeg,.ai,.cdr,.eps,.zip" /></label>
-      <button className="btn tape-btn">Send quote request</button>
-      <p className="full status" role="status">{status}</p>
+      <label className="full"><span>Artwork / drawing <em>optional · max 4 MB</em></span><input {...field('artwork')} type="file" accept=".pdf,.png,.jpg,.jpeg,.ai,.cdr,.eps,.zip" />{err('artwork')}</label>
+      <button className="btn tape-btn" disabled={sending} aria-busy={sending}>
+        {sending ? <><span className="spinner" aria-hidden="true" />Sending…</> : 'Send quote request'}
+      </button>
+      <p className={`full status ${state === 'failed' ? 'bad' : ''}`} role="status">
+        {state === 'failed' && 'Sorry, the request could not be sent. Please try again later.'}
+      </p>
     </form>
   )
 }
