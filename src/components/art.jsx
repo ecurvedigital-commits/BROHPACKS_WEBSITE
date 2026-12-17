@@ -1,9 +1,10 @@
-/* CSS 3D carton. `open` 0..1 swings the four flaps. */
-export function Box3D({ open = 0, w = 300, h = 210, d = 240, rx = -22, ry = -32, variant = '', brand = true, children }) {
+/* CSS 3D carton. `open` 0..1 swings the four flaps. `skin` prints a design
+   on the outside; `className` lets a parent switch on flap tweening. */
+export function Box3D({ open = 0, w = 300, h = 210, d = 240, rx = -22, ry = -32, variant = '', skin = '', brand = true, className = '', children }) {
   const a = -90 - open * 140
   return (
-    <div className={`box3d ${variant ? `box-${variant}` : ''}`} style={{ width: w, height: h, transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}>
-      <div className="face" style={{ width: w, height: h, transform: `translateZ(${d / 2}px)` }}>
+    <div className={`box3d ${variant ? `box-${variant}` : ''} ${skin ? `skin-${skin}` : ''} ${className}`} style={{ width: w, height: h, transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}>
+      <div className="face front" style={{ width: w, height: h, transform: `translateZ(${d / 2}px)` }}>
         {brand && <div className="print"><img src="/img/logo-mark.png" alt="" width="209" height="304" /><div><b>BROHPACKS</b><small>PRIVATE LIMITED</small></div></div>}
       </div>
       <div className="face inner" style={{ width: w, height: h, transform: `translateZ(${-d / 2}px)` }} />

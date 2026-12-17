@@ -10,27 +10,27 @@ export const CONTACT = {
 export const COLORS = ['#e5484d', '#f28c28', '#d9a514', '#30a46c', '#2f7fe0', '#8e4ec6']
 
 export const PRODUCTS = [
-  { slug: 'product-cartons', art: 'carton', title: 'Product Cartons', short: 'Cartons', tag: 'Printed Packaging',
+  { slug: 'product-cartons', art: 'carton', photo: 'ai-p-carton', title: 'Product Cartons', short: 'Cartons', tag: 'Printed Packaging',
     line: 'Printed cartons for every industry, made to suit each company’s product.',
     points: ['Made for any industry and product', 'Clear, accurate and consistent printing', 'Shape and size to suit your brand'],
     size: 'Made to your pack', finish: 'Printed carton board', machine: 'Heidelberg printing presses' },
-  { slug: 'folding-cartons', art: 'folding', title: 'Folding Cartons', short: 'Folding Cartons', tag: 'Folding & Gluing',
+  { slug: 'folding-cartons', art: 'folding', photo: 'ai-p-folding', title: 'Folding Cartons', short: 'Folding Cartons', tag: 'Folding & Gluing',
     line: 'Folded and glued automatically at high speed, ready to fill.',
     points: ['Die-cut blanks folded and glued in one pass', 'Automatic high-speed line', 'Delivered ready to pack'],
     size: 'To your dieline', finish: 'Folded and glued', machine: 'Bagempam Hi-Speed folder gluer' },
-  { slug: 'printed-boxes', art: 'printed', title: 'Printed Boxes', short: 'Printed Boxes', tag: 'Offset Printing',
+  { slug: 'printed-boxes', art: 'printed', photo: 'ai-p-printed', title: 'Printed Boxes', short: 'Printed Boxes', tag: 'Offset Printing',
     line: 'Sharp multi-colour offset printing on carton board.',
     points: ['Five-colour Heidelberg Speedmaster', 'Two-colour Heidelberg SORMZ', 'Steady brand colours across the run'],
     size: 'Press sheet 52 × 74 cm class', finish: 'Up to five colours', machine: 'Heidelberg Speedmaster SM 74-5' },
-  { slug: 'laminated-packs', art: 'laminated', title: 'Laminated Packs', short: 'Laminated Packs', tag: 'Lamination',
+  { slug: 'laminated-packs', art: 'laminated', photo: 'ai-p-laminated', title: 'Laminated Packs', short: 'Laminated Packs', tag: 'Lamination',
     line: 'Gloss or matt film for a protective, premium finish.',
     points: ['Protects the printed surface', 'Gloss or matt film', 'Two lamination machines'],
     size: 'To your sheet', finish: 'Gloss or matt film', machine: 'Monu Graphics and roll-fed laminators' },
-  { slug: 'foil-stamped-packs', art: 'foil', title: 'Foil-Stamped Packs', short: 'Foil Packs', tag: 'Die Cutting & Foil',
+  { slug: 'foil-stamped-packs', art: 'foil', photo: 'ai-p-foil', title: 'Foil-Stamped Packs', short: 'Foil Packs', tag: 'Die Cutting & Foil',
     line: 'Metallic foil accents that make a brand stand out.',
     points: ['Hot foil stamping with heated plates', 'Temperature-controlled', 'Die punching with custom dies'],
     size: 'To your artwork', finish: 'Metallic hot foil', machine: 'Monu Graphics Classic' },
-  { slug: 'die-cut-shapes', art: 'diecut', title: 'Custom Die-Cut Shapes', short: 'Die-Cut Shapes', tag: 'Die Cutting & Creasing',
+  { slug: 'die-cut-shapes', art: 'diecut', photo: 'ai-p-diecut', title: 'Custom Die-Cut Shapes', short: 'Die-Cut Shapes', tag: 'Die Cutting & Creasing',
     line: 'Cut and creased to the shape each design needs.',
     points: ['Custom cutting dies', 'Crease lines pressed for clean folding', 'Two Heidelberg cylinder machines'],
     size: 'Up to 56 × 82 cm', finish: 'Die cut and creased', machine: 'Original Heidelberg Cylinder' },
@@ -68,13 +68,13 @@ export const STEPS = [
 ]
 
 export const LINE = [
-  { tag: 'Store', title: 'Board sheets arrive', img: 'board-stock', shape: 'stack', text: 'Paper and board arrive in wrapped reams and are stacked on pallets in our store.' },
-  { tag: 'Cutter', title: 'Cut to press size', img: 'polar', shape: 'sheet', text: 'The programmable guillotine trims large sheets to the exact size for the press.' },
-  { tag: 'Press', title: 'Printed in colour', img: 'speedmaster', shape: 'printed', text: 'Your artwork and brand colours are printed on the sheet, up to five colours.' },
-  { tag: 'Laminator', title: 'Laminated', img: 'laminator', shape: 'gloss', text: 'Gloss or matt film is applied to protect the print.' },
-  { tag: 'Die press', title: 'Die-cut and creased', img: 'cylinder-5682', shape: 'blank', text: 'Cutting dies stamp the carton shape and press the fold lines. Foil is added where the design calls for it.' },
-  { tag: 'Folder gluer', title: 'Folded and glued', img: 'folder-gluer', shape: 'box', text: 'Blanks are folded and glued automatically at high speed.' },
-  { tag: 'Finished goods', title: 'Ready for dispatch', img: 'folder-close', shape: 'boxes', text: 'Finished cartons, ready to pack your product.' },
+  { tag: 'Store', title: 'Board sheets arrive', img: 'board-stock', ai: 'ai-store', shape: 'stack', text: 'Paper and board arrive in wrapped reams and are stacked on pallets in our store.' },
+  { tag: 'Cutter', title: 'Cut to press size', img: 'polar', ai: 'ai-cutter', shape: 'sheet', text: 'The programmable guillotine trims large sheets to the exact size for the press.' },
+  { tag: 'Press', title: 'Printed in colour', img: 'speedmaster', ai: 'ai-press', shape: 'printed', text: 'Your artwork and brand colours are printed on the sheet, up to five colours.' },
+  { tag: 'Laminator', title: 'Laminated', img: 'laminator', ai: 'ai-laminator', shape: 'gloss', text: 'Gloss or matt film is applied to protect the print.' },
+  { tag: 'Die press', title: 'Die-cut and creased', img: 'cylinder-5682', ai: 'ai-diecut', shape: 'blank', text: 'Cutting dies stamp the carton shape and press the fold lines. Foil is added where the design calls for it.' },
+  { tag: 'Folder gluer', title: 'Folded and glued', img: 'folder-gluer', ai: 'ai-gluer', shape: 'box', text: 'Blanks are folded and glued automatically at high speed.' },
+  { tag: 'Finished goods', title: 'Ready for dispatch', img: 'folder-close', ai: 'ai-dispatch', shape: 'boxes', text: 'Finished cartons, ready to pack your product.' },
 ]
 
 export const TESTS = [
@@ -116,4 +116,15 @@ export const LAYERS = [
   ['Lamination film', 'Gloss or matt protection'],
   ['Hot foil', 'Metallic accents where the design needs them'],
   ['Die cut & crease', 'The shape and fold lines of your carton'],
+]
+
+/* Packaging gallery. These are AI-generated illustrative images of the kinds
+   of packs we print, not photos of client work. */
+export const GALLERY = [
+  { name: 'Medicine cartons', img: 'ai-g-pharma', text: 'Clean, legible pharma cartons for strips, bottles and tubes.' },
+  { name: 'Cosmetics boxes', img: 'ai-g-beauty', text: 'Premium boxes for skincare, serums and creams.' },
+  { name: 'Food packaging', img: 'ai-g-food', text: 'Tea, cereal, sweets and bakery cartons.' },
+  { name: 'Personal care', img: 'ai-g-fmcg', text: 'Soap, toothpaste, shampoo and hair oil cartons.' },
+  { name: 'Electronics boxes', img: 'ai-g-electronics', text: 'Printed boxes for cameras, plugs and lighting.' },
+  { name: 'Gift and brand packs', img: 'ai-g-gift', text: 'Branded boxes that make the unboxing count.' },
 ]

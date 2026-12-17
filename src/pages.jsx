@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PRODUCTS, COLORS, CONTACT, TESTS } from './data.js'
-import { Reveal, STAGGER, Eyebrow, AddButton, Img } from './components/common.jsx'
+import { Reveal, STAGGER, Eyebrow, AddButton, Img, AiPhoto } from './components/common.jsx'
 import { ProductArt } from './components/art.jsx'
 import GluingMachineSection from './components/GluingMachineSection.jsx'
-import { Hero, Sheets, Head, ProcessRoad, ProductionLine, BoxTypes, Machinery, Why, Industries, Clients, SpecSheet, QualityBand, Layers, QuoteForm, QuoteSection } from './components/sections.jsx'
+import { Hero, Sheets, Head, ProcessRoad, ProductionLine, BoxTypes, Machinery, Why, Industries, Clients, SpecSheet, QualityBand, Layers, QuoteForm, QuoteSection, PackGallery } from './components/sections.jsx'
 
 function useTitle(t) {
   useEffect(() => { document.title = t ? `${t} | BROHPACKS` : 'BROHPACKS Private Limited | Printed Cartons & Packaging Manufacturer' }, [t])
@@ -12,7 +12,7 @@ function useTitle(t) {
 
 export function Home() {
   useTitle()
-  return <><Hero /><GluingMachineSection /><Sheets /><ProcessRoad /><ProductionLine /><BoxTypes /><Machinery /><Why /><Industries /><Clients /><SpecSheet /><QualityBand /><Layers /><QuoteSection /></>
+  return <><Hero /><GluingMachineSection /><Sheets /><ProcessRoad /><ProductionLine /><BoxTypes /><Machinery /><Why /><Industries /><PackGallery /><Clients /><SpecSheet /><QualityBand /><Layers /><QuoteSection /></>
 }
 
 const PageHead = ({ eyebrow, title, children }) => (
@@ -21,7 +21,7 @@ const PageHead = ({ eyebrow, title, children }) => (
 
 const Card = ({ p, i }) => (
   <Reveal className="card product" delay={(i % 3) * STAGGER} style={{ '--c': COLORS[PRODUCTS.indexOf(p)] }}>
-    <Link to={`/products/${p.slug}`} className="art" aria-label={p.title}><ProductArt kind={p.art} /></Link>
+    <Link to={`/products/${p.slug}`} className="art" aria-label={p.title}>{p.photo ? <AiPhoto name={p.photo} alt="" /> : <ProductArt kind={p.art} />}</Link>
     <small>{p.tag}</small><h3><Link to={`/products/${p.slug}`}>{p.title}</Link></h3><p>{p.line}</p><AddButton slug={p.slug} />
   </Reveal>
 )
@@ -36,6 +36,7 @@ export function Products() {
       <input className="search" type="search" aria-label="Search products" placeholder="Search products…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="grid three">{found.map((p, i) => <Card key={p.slug} p={p} i={i} />)}</div>
       {!found.length && <p>No product matches “{q}”. <Link to="/contact">Ask us for a custom pack</Link>.</p>}
+      <PackGallery title={<>Packs for <em>medicine</em>, beauty, food and more.</>} />
     </div>
   )
 }
@@ -50,7 +51,7 @@ export function ProductDetail() {
     <div className="wrap page" key={slug}>
       <p className="crumbs"><Link to="/products">Products</Link> / {p.title}</p>
       <div className="split" style={{ '--c': COLORS[i] }}>
-        <div className="sheet-art tall"><span className="tag">{p.tag}</span><ProductArt kind={p.art} /></div>
+        <div className="sheet-art tall"><span className="tag">{p.tag}</span>{p.photo ? <AiPhoto name={p.photo} alt={`${p.title} example`} eager /> : <ProductArt kind={p.art} />}</div>
         <div>
           <Eyebrow>{p.tag}</Eyebrow><h1>{p.title}</h1><p className="lead">{p.line}</p>
           <ul className="dots">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -101,7 +102,7 @@ export function About() {
         <figure className="photo"><Img name="board-stock" alt="Board and paper stock on pallets" /></figure>
         <Head eyebrow="Raw material" title="Board and paper stock, ready for the line.">Every pack starts here. Paper and board arrive in wrapped reams and are stacked on pallets in our store, then go to the Polar cutting machine.</Head>
       </section>
-      <Why /><Industries /><Clients />
+      <Why /><Industries /><PackGallery title={<>The packs we <em>print</em>.</>} /><Clients />
     </>
   )
 }

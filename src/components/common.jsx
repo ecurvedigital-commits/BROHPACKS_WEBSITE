@@ -17,12 +17,27 @@ const SIZES = {
   'polar-plate': [1050, 1400], polar: [1400, 1050], 'rollfed-belts': [1185, 1448], rollfed: [1050, 1400],
   'sheet-feeder': [1050, 1400], 'sm-plate': [1050, 1400], 'sormz-plate': [1400, 1050], sormz: [1185, 1448],
   'speedmaster-logo': [1050, 1400], speedmaster: [1050, 1400],
+  'ai-store': [1280, 960], 'ai-cutter': [1280, 960], 'ai-press': [1280, 960], 'ai-laminator': [1280, 960],
+  'ai-diecut': [1280, 960], 'ai-gluer': [1280, 960], 'ai-dispatch': [1280, 960],
+  'ai-p-carton': [1024, 1024], 'ai-p-folding': [1024, 1024], 'ai-p-printed': [1024, 1024], 'ai-p-laminated': [1024, 1024],
+  'ai-p-foil': [1024, 1024], 'ai-p-diecut': [1024, 1024], 'ai-g-pharma': [1280, 960], 'ai-g-beauty': [1280, 960],
+  'ai-g-food': [1280, 960], 'ai-g-fmcg': [1280, 960], 'ai-g-electronics': [1280, 960], 'ai-g-gift': [1280, 960],
 }
 
 /* <Img name="polar" alt="…" />: lazy by default, with width and height set */
 export function Img({ name, alt, eager = false, ...rest }) {
   const [width, height] = SIZES[name] || []
   return <img src={img(name)} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" {...rest} />
+}
+/* An AI-generated image, always shown with a small "Illustrative image" tag
+   so visitors are never told it is a photo of our own work. */
+export function AiPhoto({ name, alt, className = '', ...rest }) {
+  return (
+    <span className={`ai-photo ${className}`}>
+      <Img name={name} alt={alt} {...rest} />
+      <small className="ai-tag">Illustrative image</small>
+    </span>
+  )
 }
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 

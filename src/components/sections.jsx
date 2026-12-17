@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { PRODUCTS, MACHINES, STEPS, LINE, TESTS, WHY, INDUSTRIES, CLIENTS, LAYERS, CONTACT, COLORS } from '../data.js'
-import { useScroll, clamp, Img, Reveal, STAGGER, useReducedMotion, Eyebrow, AddButton, useQuote } from './common.jsx'
+import { PRODUCTS, MACHINES, STEPS, LINE, TESTS, WHY, INDUSTRIES, GALLERY, CLIENTS, LAYERS, CONTACT, COLORS } from '../data.js'
+import { useScroll, clamp, Img, Reveal, STAGGER, useReducedMotion, Eyebrow, AddButton, useQuote, AiPhoto } from './common.jsx'
 import { Box3D, ProductArt, LineShape } from './art.jsx'
 
 /* the entrance waits for the loader on the first visit only */
@@ -13,8 +13,17 @@ export function Hero() {
   useEffect(() => { heroFirstLoad = false }, [])
   const fade = clamp(1 - p / 0.2)
   const move = clamp(p / 0.3)
-  const open = clamp((p - 0.25) / 0.3)
-  const rise = clamp((p - 0.52) / 0.38)
+  // the box opens with scroll, or straight away on a click / tap
+  const [tap, setTap] = useState(0)
+  const [tween, setTween] = useState(false)
+  useEffect(() => {
+    if (!tween) return
+    const t = setTimeout(() => setTween(false), 1300)
+    return () => clearTimeout(t)
+  }, [tween, tap])
+  const toggleBox = () => { setTween(true); setTap((v) => (v ? 0 : 1)) }
+  const open = Math.max(clamp((p - 0.25) / 0.3), tap)
+  const rise = Math.max(clamp((p - 0.52) / 0.38), tap)
   return (
     <section ref={ref} className="hero" style={{ '--hero-delay': `${delay}ms` }}>
       <div className="hero-stick">
@@ -27,11 +36,11 @@ export function Hero() {
           </div>
           <div className="scene" style={{ '--move': move }}>
             <div className="float">
-              <Box3D open={open} ry={-32 + move * 14} rx={-22 - open * 6}>
+              <Box3D open={open} ry={-32 + move * 14} rx={-22 - open * 6} skin="kraft" className={tween ? 'tween' : ''}>
                 {PRODUCTS.map((s, i) => {
                   const k = clamp(rise * 2 - i * 0.18)
                   return (
-                    <div key={s.slug} className="insert" style={{ '--c': COLORS[i], transform: `translate3d(${(i - 2.5) * k * 18}px, ${18 - k * (175 - i * 8)}px, ${80 - i * 30}px) rotateZ(${(i - 2.5) * k * 1.5}deg)`, opacity: open }}>
+                    <div key={s.slug} className="insert" style={{ '--c': COLORS[i], '--i': i, transform: `translate3d(${(i - 2.5) * k * 18}px, ${18 - k * (175 - i * 8)}px, ${80 - i * 30}px) rotateZ(${(i - 2.5) * k * 1.5}deg)`, opacity: open }}>
                       <small>0{i + 1}</small><b>{s.short}</b>
                     </div>
                   )
@@ -39,9 +48,10 @@ export function Hero() {
               </Box3D>
             </div>
             <div className="shadow" />
+            <button type="button" className="box-hit" aria-pressed={!!tap} aria-label={tap ? 'Close the box' : 'Open the box'} onClick={toggleBox} />
           </div>
         </div>
-        <div className="scroll-hint" style={{ opacity: fade }}>SCROLL TO OPEN<i /></div>
+        <div className="scroll-hint" style={{ opacity: fade }}>CLICK THE BOX OR SCROLL TO OPEN<i /></div>
       </div>
     </section>
   )
@@ -52,7 +62,7 @@ export function Sheets() {
     <section className="wrap sheets" aria-label="Product lines">
       {PRODUCTS.map((p, i) => (
         <article key={p.slug} className="sheet" style={{ '--c': COLORS[i], top: 84 + i * 8 }}>
-          <div className="sheet-art"><span className="tag">{p.tag}</span><ProductArt kind={p.art} /></div>
+          <div className="sheet-art"><span className="tag">{p.tag}</span>{p.photo ? <AiPhoto name={p.photo} alt={`${p.title} example`} /> : <ProductArt kind={p.art} />}</div>
           <Reveal className="sheet-body">
             <p className="count"><i /> SHEET 0{i + 1} / 06</p>
             <h3>{p.title}</h3>
@@ -146,7 +156,7 @@ export function ProductionLine() {
                 <div className="step card"><small>STEP 0{i + 1} / 0{n} · {s.tag}</small><h3>{s.title}</h3><p>{s.text}</p>
                   {i === n - 1 && <div className="btns"><Link to="/products" className="btn tape-btn">See products</Link><Link to="/contact" className="btn ghost">Get a quote</Link></div>}
                 </div>
-                <figure className="machine"><figcaption><i /> 0{i + 1} · {s.tag}</figcaption><Img name={s.img} alt={s.title} /></figure>
+                <figure className="machine"><figcaption><i /> 0{i + 1} · {s.tag}</figcaption><Img name={s.ai || s.img} alt={s.title} />{s.ai && <small className="ai-tag">Illustrative image</small>}</figure>
                 <LineShape shape={s.shape} />
               </div>
             ))}
@@ -160,6 +170,17 @@ export function ProductionLine() {
   )
 }
 
+/* Each box card gets its own outside print and its own contents, which rise
+   out of the box when it is opened. Order matches PRODUCTS. */
+const BOX_LOOKS = [
+  { skin: 'kraft', variant: '', brand: true, items: ['skincare', 'tea', 'pharma'] }, // Product cartons
+  { skin: 'stripe', variant: 'white', brand: false, items: ['blank', 'blank', 'tuck'] }, // Folding cartons
+  { skin: 'cmyk', variant: 'white', brand: false, items: ['cmyk-a', 'cmyk-b', 'cmyk-c'] }, // Printed boxes
+  { skin: 'gloss', variant: 'dark', brand: false, items: ['gloss-navy', 'gloss-green'] }, // Laminated packs
+  { skin: 'foil', variant: 'dark', brand: false, items: ['foil-black', 'foil-maroon'] }, // Foil-stamped packs
+  { skin: 'window', variant: '', brand: false, items: ['hex', 'window', 'hanger'] }, // Die-cut shapes
+]
+
 export function BoxTypes() {
   const [open, setOpen] = useState(null)
   return (
@@ -168,13 +189,29 @@ export function BoxTypes() {
       <div className="grid three">
         {PRODUCTS.map((p, i) => {
           const is = open === i
+          const toggle = () => setOpen(is ? null : i)
           return (
-            <Reveal key={p.slug} className="card box-card" delay={(i % 3) * STAGGER} style={{ '--c': COLORS[i] }}>
+            <Reveal
+              key={p.slug}
+              className={`card box-card ${is ? 'is-open' : ''}`}
+              delay={(i % 3) * STAGGER}
+              style={{ '--c': COLORS[i] }}
+              onClick={(e) => {
+                if (e.target.closest('a, button')) return
+                toggle()
+              }}
+            >
               <small className="no">0{i + 1}</small>
-              <div className="mini"><Box3D open={is ? 1 : 0} w={116} h={82} d={96} brand={i % 2 === 0} variant={['', 'white', '', 'dark', 'white', ''][i]} /></div>
+              <div className="mini">
+                <Box3D open={is ? 1 : 0} w={116} h={82} d={96} brand={BOX_LOOKS[i].brand} variant={BOX_LOOKS[i].variant} skin={BOX_LOOKS[i].skin}>
+                  {BOX_LOOKS[i].items.map((it, j, all) => (
+                    <span key={j} className={`box-item item-${it}`} style={{ '--j': j, '--x': j - (all.length - 1) / 2, opacity: is ? 1 : 0 }} />
+                  ))}
+                </Box3D>
+              </div>
               <h3>{p.title}</h3>
               <p>{p.line}</p>
-              <button type="button" className="opener" aria-expanded={is} onClick={() => setOpen(is ? null : i)}>{is ? 'Close box' : 'Open box'}<span>{is ? '−' : '+'}</span></button>
+              <button type="button" className="opener" aria-expanded={is} onClick={toggle}>{is ? 'Close box' : 'Open box'}<span>{is ? '−' : '+'}</span></button>
               {is && (
                 <div className="inside-list">
                   <ul className="dots">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -345,22 +382,55 @@ export function QualityBand({ link = true }) {
   )
 }
 
-const LAYER_COLORS = ['#c99c68', '#2f7fe0', '#9fbbd6', '#d4a93f', '#8a5a33']
+/* One look per layer, bottom to top: kraft board, printed sheet, clear film,
+   gold foil, and the die-cut outline with its crease lines. */
+const LAYER_KINDS = ['board', 'print', 'film', 'foil', 'die']
+
+/* Packaging gallery: AI-generated examples of the kinds of packs we print. */
+export function PackGallery({ title = <>Packaging for <em>every</em> brand.</> }) {
+  return (
+    <section className="sec wrap">
+      <Head center eyebrow="Packaging we make" title={title}>Medicine cartons, beauty boxes, food packs and more, printed and finished to your brand.</Head>
+      <div className="grid three gallery">
+        {GALLERY.map((g, i) => (
+          <Reveal key={g.name} className="card gallery-card" delay={(i % 3) * STAGGER} style={{ '--c': COLORS[i] }}>
+            <AiPhoto name={g.img} alt={g.name} className="ph" />
+            <h3>{g.name}</h3><p>{g.text}</p>
+          </Reveal>
+        ))}
+      </div>
+      <p className="center-note">Illustrative images of the kinds of packs we make. <Link to="/contact">Send us your artwork</Link> for a sample.</p>
+    </section>
+  )
+}
 
 export function Layers() {
   const [open, setOpen] = useState(false)
+  const [hot, setHot] = useState(-1)
   return (
     <section className="sec wrap">
       <div className="panel split">
-        <div className={`stack ${open ? 'open' : ''}`} aria-hidden="true">
-          {LAYERS.map(([name], i) => <div key={name} style={{ '--i': i, '--c': LAYER_COLORS[i] }}><span>{i + 1}</span></div>)}
-        </div>
+        <button type="button" className={`stack ${open ? 'open' : ''}`} aria-expanded={open} aria-label={open ? 'Close the layers' : 'Open the layers'} onClick={() => { setOpen(!open); setHot(-1) }}>
+          {LAYERS.map(([name], i) => (
+            <span key={name} className={`layer layer-${LAYER_KINDS[i]} ${hot === i ? 'hot' : ''}`} style={{ '--i': i }} onMouseEnter={() => open && setHot(i)} onMouseLeave={() => setHot(-1)} />
+          ))}
+          {LAYERS.map(([name], i) => (
+            <span key={name} className={`layer-label ${hot === i ? 'hot' : ''}`} style={{ '--i': i }} aria-hidden="true"><b>{i + 1}</b>{name}</span>
+          ))}
+          <span className="stack-hint" aria-hidden="true">{open ? 'Click to close' : 'Click the sheet to open it'}</span>
+        </button>
         <Reveal>
           <Eyebrow>Inside the pack</Eyebrow>
           <h2>What your carton is made of.</h2>
           <p className="lead">A finished pack is built in layers, each added at its own stage on the line.</p>
-          <button type="button" className="btn solid" onClick={() => setOpen(!open)}>{open ? 'Close the layers ✕' : 'Open the layers +'}</button>
-          <ol className="layer-list">{LAYERS.map(([n, t], i) => <li key={n} style={{ opacity: open ? 1 : 0.6 }}><b>{i + 1}</b><span><strong>{n}</strong>{t}</span></li>)}</ol>
+          <button type="button" className="btn solid" aria-expanded={open} onClick={() => { setOpen(!open); setHot(-1) }}>{open ? 'Close the layers ✕' : 'Open the layers +'}</button>
+          <ol className={`layer-list ${open ? 'open' : ''}`}>
+            {LAYERS.map(([n, t], i) => (
+              <li key={n} className={hot === i ? 'hot' : ''} onMouseEnter={() => open && setHot(i)} onMouseLeave={() => setHot(-1)}>
+                <b>{i + 1}</b><span><strong>{n}</strong>{t}</span>
+              </li>
+            ))}
+          </ol>
         </Reveal>
       </div>
     </section>
